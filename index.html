@@ -296,19 +296,19 @@ body { padding-left: 26px; }
 @keyframes caldera-title-out { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .caldera-title, .caldera-title.is-fading { animation: none; } }
 
-figure.is-banned { position: relative; }
 figure .ban-badge {
-  position: absolute;
-  left: 7px;
-  top: 7px;
-  padding: 3px 7px;
-  border: 1px solid #ffb6b1;
-  border-radius: 5px;
-  background: #972b31;
-  color: #fff;
+  display: inline-block;
+  margin-inline-start: .45em;
+  padding: 1px 5px;
+  vertical-align: middle;
+  border: 1px solid #e9787c;
+  border-radius: 4px;
+  background: #522329;
+  color: #ffd2d4;
   font-size: 10px;
-  font-weight: 750;
-  letter-spacing: .06em;
+  line-height: 1.5;
+  font-weight: 650;
+  white-space: nowrap;
   pointer-events: none;
 }
 </style>
@@ -449,9 +449,9 @@ el('add').onclick=()=>{const cat={name:'Новая категория',color:col
 if ([3831, 2861].includes(g.id)) {
   const badge=document.createElement('span');
   badge.className='ban-badge';
-  badge.textContent='БАН';
+  badge.textContent='🚫 Забанен';
   p.classList.add('is-banned');
-  p.append(badge);
+  cap.append(badge);
 }if(g.id){let a=document.createElement('a');a.href='https://t.me/ToothyOfficial/'+g.id;a.target='_blank';a.rel='noopener noreferrer';a.textContent=g.date+' ↗';a.title='Открыть пост ToothyOfficial';a.draggable=false;a.onclick=a.ondblclick=e=>e.stopPropagation();p.append(a);p.title=g.name+' ('+g.y+')';}p.dataset.i=i;p.draggable=true;p.ondragstart=e=>{select(i);e.dataTransfer.setData('text/plain',String(i))};p.ondragend=()=>select(null);p.onclick=()=>select(chosen===i?null:i);p.ondblclick=()=>move(i,pool);if(i>=builtIn)p.className="custom";pics.push(p);pool.append(p)} games.forEach(card);
 if(valid(layout,cats.length))layout.forEach((a,j)=>a.forEach(i=>rows[j].append(pics[i])));update();el('reset').onclick=()=>{if(confirm('Вернуть все фильмы в список? Названия и цвета сохранятся.')){pool.append(...pics);update()}};const zoom=el('zoom');
 try{zoom.value=localStorage.getItem('movieTileSize')||(innerWidth<650?104:184)}catch{}
