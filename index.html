@@ -345,14 +345,12 @@ if(Array.isArray(saved?.cats)&&saved.cats.every(c=>typeof c?.name==='string'&&/^
 function persist(){if(!db&&saved?.layout?.flat().length>saved?.baseCount)return;try{localStorage.setItem(storage,JSON.stringify({baseCount:builtIn,cats,layout:snapshot()}))}catch{el('info').textContent='Браузер не разрешил сохранить изменения.'}}
 
 function update(){el('count').textContent=(games.length-pool.children.length)+' / '+games.length;select(null);persist()}
-let calderaTitleShown = false;
 function move(i,r,before=null) {
   if (i == null || before === pics[i]) return;
-  const showCalderaTitle = !calderaTitleShown && games[i].id === 3433 && pics[i].parentNode === pool && r !== pool;
+  const showCalderaTitle = games[i].id === 3433 && pics[i].parentNode === pool && r !== pool;
   r.insertBefore(pics[i], before);
   update();
   if (showCalderaTitle) {
-    calderaTitleShown = true;
     document.dispatchEvent(new Event('brokeback-mountain-ranked'));
   }
 }
@@ -557,26 +555,31 @@ init().catch(()=>{el('info').textContent='Не удалось открыть с�
   }).observe(pool, { childList: true });
 })();
 </script><script>
-document.addEventListener('brokeback-mountain-ranked', () => {
+(() => {
   const title = document.getElementById('caldera-title');
-  const art = title.querySelector('img');
-  const reveal = () => {
+  const artworkReady = title.querySelector('img').decode().catch(() => {});
+  let hideTimer;
+  let activation = 0;
+
+  document.addEventListener('brokeback-mountain-ranked', async () => {
+    const currentActivation = ++activation;
+    clearTimeout(hideTimer);
+    title.classList.remove('is-fading');
+    await artworkReady;
+    if (currentActivation !== activation) return;
+
     title.hidden = false;
-    setTimeout(() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        title.hidden = true;
-        return;
-      }
-      title.classList.add('is-fading');
-      const fade = title.getAnimations()[0];
+    hideTimer = setTimeout(() => {
       const hideTitle = () => {
+        if (currentActivation !== activation) return;
         title.hidden = true;
         title.classList.remove('is-fading');
       };
+      title.classList.add('is-fading');
+      const fade = title.getAnimations().find(animation => animation.animationName === 'caldera-title-out');
       if (fade) fade.finished.then(hideTitle, hideTitle);
       else hideTitle();
-    }, 5000);
-  };
-  art.decode().then(reveal, reveal);
-});
+    }, 10000);
+  });
+})();
 </script></html>
